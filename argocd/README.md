@@ -30,6 +30,13 @@ An Argo installation can be managed by itself - that is, after the initial insta
 
 The applications defined _inside_ Argo CD (including Argo CD itself!) are themselves defined as Argo CD applications, which is a Custom Resource Definition (CRD) provided by Argo CD. Resource files for our apps live in the templates directory here, although as config maps as by the time the initial Helm run executes Kubernetes doesn't know about the Argo CRDs and will blow up. Delaying the use of the CRDs to a Helm post-install hook applying them as a Job gets around this and lets everything work in one smooth action.
 
+## Syncing the apps
+
+- **Argo reads `MovingBlocks/Logistics` `main`, not a fork.** Pushing to a fork changes nothing in the cluster: merge upstream, then sync.
+- **`terajenkins` and `terartifactory` do not auto-sync.** Their `syncPolicy` has no `automated` block, so a merge only marks them `OutOfSync`. The sync is the deploy.
+- **Prefer a selective sync** with an explicit resource list. A blanket sync can rotate live credentials: `terajenkins` and the `terartifactory-*-postgresql` Secrets carry long-standing drift.
+- **Hot-patches on Argo-owned objects revert on the next sync**, including rendered config such as `terajenkins-jenkins-config-agents`. Make the change here.
+
 ## Steps for after initial setup
 
 When you have a fresh new Argo CD it should come with bunch of stuff preconfigured thanks to the tree of YAML in this repo, you should be able to retrieve the initial admin password either directly as a secret or by using the Argo CLI which you can install [as per the below instructions](https://argo-cd.readthedocs.io/en/stable/cli_installation/)

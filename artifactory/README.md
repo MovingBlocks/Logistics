@@ -107,6 +107,10 @@ version upgrade at all — and afterwards the database is covered by pgBackRest
 
 Artifactory 7.161 supports PostgreSQL 13–17, so 15 stays supported.
 
+### Slow pod starts: the 100Gi filestore is chowned every time
+
+No `fsGroupChangePolicy` is set, so the default recursively changes ownership of the whole 100Gi filestore on every pod start, which lengthens every cold boot. `fsGroupChangePolicy: OnRootMismatch` is the open fix.
+
 ### Also re-check the probe overrides when bumping
 
 The `access` and `router` `startupProbe.config` blocks in `values.yaml` are

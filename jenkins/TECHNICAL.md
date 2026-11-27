@@ -16,6 +16,12 @@ If debugging for development reasons you can work via Helm CLI manually, rather 
 
 Jenkins works best on SSD, even the controller, especially when it comes to dealing with lots of little files involved in analytics uploading and so forth. An extra storage class is set up via pre-install Helm hook in `pre-install-ssd-storage-class.yaml` and that in turn is used in the main `values.yaml`
 
+## Controller JVM
+
+- **With no heap flag the JVM takes 25% of the memory limit**, which is 2Gi of the 8Gi limit, and builds GC-thrash it. Size the heap explicitly with `-XX:MaxRAMPercentage` through `controller.javaOpts`, and raise the memory request to match.
+- **`JAVA_OPTS` in `containerEnv` never reaches the JVM.** The chart sets its own `JAVA_OPTS` later in the env list and the last entry wins, so `-Dpermissive-script-security.enabled=no_security` there has never applied. JVM flags belong in `controller.javaOpts`.
+- **No Jenkins metrics reach Prometheus.** `values-plugins.yaml` pins `metrics` but not the `prometheus` plugin, and nothing creates a ServiceMonitor.
+
 ## Plugins
 
 Some commentary here on the non-obvious plugins we use
