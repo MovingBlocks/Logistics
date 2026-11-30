@@ -1,5 +1,15 @@
 cert-manager:
   installCRDs: true
+  # Controller off. The platform cert-manager (cert-manager namespace, v1.19,
+  # Workload Identity) does all issuance in this cluster, including this
+  # chart's terasology.io certs. Both controllers elect on the same
+  # kube-system/cert-manager-controller lease, and this one has no Google
+  # credentials, so whenever it wins the lease every DNS-01 challenge fails
+  # with 403 (the *.cmdbee.org wildcard nearly expired that way on 2026-09-17).
+  # Only the controller: the webhook and cainjector keep their own replica
+  # counts and stay up, because this install's webhook gates every
+  # cert-manager write in the cluster.
+  replicaCount: 0
 
 ingress-nginx:
   controller:
